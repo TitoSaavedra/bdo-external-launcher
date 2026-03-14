@@ -1,0 +1,10 @@
+{
+  "DEFAULT": "1",
+  "TIMEOUT": "5",
+  "AFFINITY": "5554",
+  "STEAM_LOCATION": "G:\\SteamLibrary\\steamapps\\common\\Black Desert Online",
+  "STEAM_LAUNCH": "Steam_BlackDesertLauncher.exe",
+  "NONSTEAM_LOCATION": "G:\\SteamLibrary\\steamapps\\common\\Black Desert Online",
+  "NONSTEAM_LAUNCH": "Steam_BlackDesertLauncher.exe",
+  "NON_STEAM_PASSWORD": ""
+}
