@@ -6,5 +6,6 @@
   "STEAM_LAUNCH": "Steam_BlackDesertLauncher.exe",
   "NONSTEAM_LOCATION": "G:\\SteamLibrary\\steamapps\\common\\Black Desert Online",
   "NONSTEAM_LAUNCH": "Steam_BlackDesertLauncher.exe",
-  "NON_STEAM_PASSWORD": ""
+  "NON_STEAM_PASSWORD": "",
+  "SAVE_LOGS": true
 }
