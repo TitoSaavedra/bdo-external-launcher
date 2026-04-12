@@ -1,9 +1,9 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
 using System.Web.Script.Serialization;
+
 
 public class LauncherConfig
 {
@@ -34,6 +34,8 @@ class Program
     static void Main(string[] args)
     {
         Console.Title = "Black Desert Online | Optimizer Launcher";
+        Console.CursorVisible = false;
+
         string configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.json");
         LauncherConfig config = new LauncherConfig();
 
@@ -42,49 +44,57 @@ class Program
             try
             {
                 string jsonString = File.ReadAllText(configPath);
-                var serializer = new System.Web.Script.Serialization.JavaScriptSerializer();
-                config = serializer.Deserialize<LauncherConfig>(jsonString);
+                var serializer = new JavaScriptSerializer();
+                config = serializer.Deserialize<LauncherConfig>(jsonString) ?? new LauncherConfig();
             }
             catch
             {
-                Console.WriteLine(" [!] Error al leer config.json. Usando valores por defecto.");
+                Console.WriteLine("Error leyendo config.json");
                 Thread.Sleep(2000);
             }
         }
 
-        Console.Clear();
-        Console.ForegroundColor = ConsoleColor.DarkYellow;
-        Console.WriteLine(@" ____  _        _    ____ _  __   ____  _____ ____  _____ ____ _____ ");
-        Console.WriteLine(@"| __ )| |      / \  / ___| |/ /  |  _ \| ____/ ___|| ____|  _ \_   _|");
-        Console.WriteLine(@"|  _ \| |     / _ \| |   | ' /   | | | |  _| \___ \|  _| | |_) || |  ");
-        Console.WriteLine(@"| |_) | |___ / ___ \ |___| . \   | |_| | |___ ___) | |___|  _ < | |  ");
-        Console.WriteLine(@"|____/|_____/_/   \_\____|_|\_\  |____/|_____|____/|_____|_| \_\|_|  ");
+        DrawHeader();
 
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine(" ____________________________________________________________________");
-        Console.ForegroundColor = ConsoleColor.Gray;
         string statusPass = string.IsNullOrEmpty(config.NON_STEAM_PASSWORD) ? "OFF" : "READY";
-        Console.WriteLine(string.Format("  AFFINITY: {0}  |  PASS-COPY: {1}", config.AFFINITY, statusPass));
-        Console.WriteLine(" ____________________________________________________________________\n");
-
-        Console.ResetColor();
-        Console.WriteLine("  Selecciona tu versión:");
-        Console.ForegroundColor = ConsoleColor.DarkYellow;
-        Console.WriteLine("  [1] Launcher Original (Non-Steam)");
-        Console.WriteLine("  [2] Steam Version (Overlay Active)");
-        Console.WriteLine();
+        string defaultLabel = config.DEFAULT == "2" ? "STEAM" : "NON-STEAM";
 
         int waitTime = 5;
         int.TryParse(config.TIMEOUT, out waitTime);
+        if (waitTime < 1) waitTime = 1;
+
+        Console.ForegroundColor = ConsoleColor.DarkGray;
+        Console.WriteLine(" ┌──────────────────────────────────────────────────────────────┐");
+        Console.WriteLine(string.Format(" │ AFFINITY: {0,-10} | TIMEOUT: {1,-3}s | PASS: {2,-5}        │", config.AFFINITY, waitTime, statusPass));
+        Console.WriteLine(string.Format(" │ DEFAULT : {0,-10}                                            │", defaultLabel));
+        Console.WriteLine(" └──────────────────────────────────────────────────────────────┘");
+
+        Console.WriteLine();
+        Console.ForegroundColor = ConsoleColor.White;
+        Console.WriteLine("  Selecciona version:");
+        Console.WriteLine();
+
+        Console.ForegroundColor = ConsoleColor.DarkYellow;
+        Console.WriteLine("     [1] Non-Steam (Launcher original)");
+        Console.WriteLine("     [2] Steam (Overlay activo)");
+
+        Console.WriteLine();
+        Console.ForegroundColor = ConsoleColor.DarkGray;
+        Console.WriteLine(string.Format("     Default actual: [{0}]", config.DEFAULT));
+
         DateTime endTime = DateTime.Now.AddSeconds(waitTime);
 
         while (DateTime.Now < endTime && !Console.KeyAvailable)
         {
             int remaining = (int)Math.Ceiling((endTime - DateTime.Now).TotalSeconds);
+
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.Write(string.Format("\r  >> Iniciando en: {0}s... ", remaining));
+            Console.Write(string.Format("\r     Auto inicio en {0}s... presiona [1] o [2] ", remaining).PadRight(72));
+
             Thread.Sleep(200);
         }
+
+        Console.WriteLine();
 
         string choice = Console.KeyAvailable ? Console.ReadKey(true).KeyChar.ToString() : config.DEFAULT;
         bool isSteam = (choice == "2");
@@ -93,7 +103,7 @@ class Program
         {
             CopyToClipboard(config.NON_STEAM_PASSWORD);
             Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("\n\n  [!] Contraseña copiada al portapapeles.");
+            Console.WriteLine("\n     [INFO] Contrasena copiada al portapapeles.");
         }
 
         string path = isSteam ? config.STEAM_LOCATION : config.NONSTEAM_LOCATION;
@@ -102,12 +112,16 @@ class Program
         if (string.IsNullOrEmpty(exe) || !Directory.Exists(path))
         {
             Console.ForegroundColor = ConsoleColor.Red;
-            Console.WriteLine("\n\n [!] Error: No se encontró la ruta. Revisa config.json");
-            Console.ReadLine(); return;
+            Console.WriteLine("\n     [ERR] Ruta invalida. Revisa config.json");
+            Console.ReadLine();
+            return;
         }
 
         try
         {
+            Console.ForegroundColor = ConsoleColor.DarkGray;
+            Console.WriteLine("\n     [INFO] Iniciando Black Desert...");
+
             ProcessStartInfo si = new ProcessStartInfo();
             si.FileName = Path.Combine(path, exe);
             si.WorkingDirectory = path;
@@ -118,18 +132,37 @@ class Program
             Process bdo = Process.Start(si);
             bdo.ProcessorAffinity = (IntPtr)Convert.ToInt32(config.AFFINITY, 16);
 
-            Console.WriteLine("\n");
             Console.ForegroundColor = ConsoleColor.Green;
-            Console.WriteLine(" [OK] Black Desert iniciado.");
+            Console.WriteLine("     [OK] Juego iniciado correctamente.");
 
             bdo.WaitForExit();
         }
         catch (Exception ex)
         {
-            Console.WriteLine(string.Format("\n [!] Error crítico: {0}", ex.Message));
+            Console.ForegroundColor = ConsoleColor.Red;
+            Console.WriteLine(string.Format("\n     [ERR] Error critico: {0}", ex.Message));
             Console.ReadLine();
         }
     }
+
+    static void DrawHeader()
+    {
+        Console.Clear();
+        Console.ForegroundColor = ConsoleColor.DarkYellow;
+
+        Console.WriteLine();
+        Console.WriteLine("   ██████╗ ██╗      █████╗  ██████╗██╗  ██╗    ██████╗ ███████╗███████╗███████╗██████╗ ████████╗");
+        Console.WriteLine("   ██╔══██╗██║     ██╔══██╗██╔════╝██║ ██╔╝    ██╔══██╗██╔════╝██╔════╝██╔════╝██╔══██╗╚══██╔══╝");
+        Console.WriteLine("   ██████╔╝██║     ███████║██║     █████╔╝     ██║  ██║█████╗  ███████╗█████╗  ██████╔╝   ██║   ");
+        Console.WriteLine("   ██╔══██╗██║     ██╔══██║██║     ██╔═██╗     ██║  ██║██╔══╝  ╚════██║██╔══╝  ██╔══██╗   ██║   ");
+        Console.WriteLine("   ██████╔╝███████╗██║  ██║╚██████╗██║  ██╗    ██████╔╝███████╗███████║███████╗██║  ██║   ██║   ");
+        Console.WriteLine("   ╚═════╝ ╚══════╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝    ╚═════╝ ╚══════╝╚══════╝╚══════╝╚═╝  ╚═╝   ╚═╝   ");
+
+        Console.ForegroundColor = ConsoleColor.DarkGray;
+        Console.WriteLine("                       BLACK DESERT ONLINE | OPTIMIZER LAUNCHER");
+        Console.WriteLine();
+    }
+
 
     static void CopyToClipboard(string text)
     {
@@ -139,6 +172,7 @@ class Program
             psi.UseShellExecute = false;
             psi.RedirectStandardInput = true;
             psi.CreateNoWindow = true;
+
             using (Process p = Process.Start(psi))
             {
                 p.StandardInput.Write(text);

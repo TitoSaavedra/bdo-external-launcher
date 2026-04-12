@@ -1,0 +1,56 @@
+# Build results
+[Dd]ebug/
+[Rr]elease/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio / Rider / VS Code user files
+.vs/
+.idea/
+.vscode/
+*.user
+*.userosscache
+*.suo
+*.sln.docstates
+*.rsuser
+
+# .NET generated files
+*.cache
+*.ilk
+*.obj
+*.pch
+*.pdb
+*.ipdb
+*.iobj
+*.idb
+*.tmp
+*.temp
+
+# NuGet
+*.nupkg
+*.snupkg
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+
+# Test results
+[Tt]est[Rr]esult*/
+[Bb]uild[Ll]og.*
+
+# Publish output
+publish/
+artifacts/
+
+# Dotnet local tools and diagnostics
+.dotnet/
+*.psess
+*.vsp
+*.vspx
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Ignore executables
+*.exe
