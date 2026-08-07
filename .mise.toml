@@ -1,0 +1,3 @@
+[tasks.dev]
+description = "Build (csc.exe via build.ps1) y ejecuta BDO External Launcher"
+run = "pwsh -NoProfile -File build.ps1 && ./build/BlackDesertLauncher.exe"
