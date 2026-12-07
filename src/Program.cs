@@ -6,18 +6,27 @@ class Program
 {
     static void Main(string[] args)
     {
-        Console.Title = "Black Desert Online | Optimizer Launcher";
-        Console.CursorVisible = false;
+        try
+        {
+            Console.Title = "Black Desert Online | Optimizer Launcher";
+            Console.OutputEncoding = System.Text.Encoding.UTF8;
+            Console.CursorVisible = false;
+        }
+        catch (IOException)
+        {
+            // Sin consola real adjunta (por ejemplo, salida redirigida). No es fatal.
+        }
 
         var ui = new LauncherConsoleUi();
+        ui.ConfigureWindow();
         var configLoader = new ConfigLoader();
 
         string configPath = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "config.json");
         LauncherConfig config = configLoader.Load(configPath);
 
         var logger = new AppLogger(config.SAVE_LOGS);
-        var affinityService = new AffinityService(logger);
-        var launcher = new GameLauncher(ui, affinityService, logger);
+        var autoLoginService = new AutoLoginService(logger);
+        var launcher = new GameLauncher(ui, autoLoginService, logger);
 
         logger.Info("Launcher iniciado.");
         logger.Info(string.Format("SAVE_LOGS={0}", config.SAVE_LOGS));
@@ -34,7 +43,7 @@ class Program
         try
         {
             launcher.Start(config, isSteam, args);
-            ui.ShowSuccess("Juego iniciado y affinity aplicada.");
+            ui.ShowSuccess("Juego iniciado.");
             logger.Info("Flujo completado correctamente.");
             Thread.Sleep(1200);
         }

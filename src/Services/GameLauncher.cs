@@ -5,13 +5,13 @@ using System.IO;
 public class GameLauncher
 {
     readonly LauncherConsoleUi _ui;
-    readonly AffinityService _affinityService;
+    readonly AutoLoginService _autoLoginService;
     readonly AppLogger _logger;
 
-    public GameLauncher(LauncherConsoleUi ui, AffinityService affinityService, AppLogger logger)
+    public GameLauncher(LauncherConsoleUi ui, AutoLoginService autoLoginService, AppLogger logger)
     {
         _ui = ui;
-        _affinityService = affinityService;
+        _autoLoginService = autoLoginService;
         _logger = logger;
     }
 
@@ -36,8 +36,6 @@ public class GameLauncher
                 p.WaitForExit();
             }
 
-            Console.ForegroundColor = ConsoleColor.Cyan;
-            Console.WriteLine("\n     [INFO] Contrasena copiada al portapapeles.");
             _logger.Info("Password copiada al portapapeles para modo Non-Steam.");
         }
         catch (Exception ex)
@@ -71,6 +69,21 @@ public class GameLauncher
 
         Process startedProcess = Process.Start(si);
         _logger.Info(string.Format("Proceso inicial lanzado. PID={0}", startedProcess != null ? startedProcess.Id : -1));
-        _affinityService.EnsureApplied(startedProcess, path, exe, config.AFFINITY, 30000);
+
+        if (!isSteam && config.AUTO_PASTE_PASSWORD && !string.IsNullOrEmpty(config.NON_STEAM_PASSWORD))
+        {
+            bool pasted = _ui.RunWithSpinner(
+                "Buscando ventana de PAPatcher...",
+                () => _autoLoginService.TryPastePassword(config.PA_WINDOW_HINT, 20000));
+
+            if (pasted)
+            {
+                _ui.ShowInfo("Password pegada automaticamente en PAPatcher.");
+            }
+            else
+            {
+                _ui.ShowInfo("No se detecto la ventana de PAPatcher. Ya esta copiada, pegala manualmente (Ctrl+V).");
+            }
+        }
     }
 }
